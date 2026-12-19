@@ -1,0 +1,1186 @@
+# **六个 SVG 人物项目深度技术调研**
+
+这次不应该只是介绍六个项目有什么功能，而是要把它们当作六种不同的技术路线来研究：**素材如何组织、人物如何拆分、姿势如何定义、SVG 如何绘制、组件如何组合、配置如何驱动，以及编辑器如何实现。**
+
+结合你之前确定的项目定位，我认为最终要建设的是：
+
+**Character Engine + Character Data + Web Studio**
+
+- Character Engine：独立的 TypeScript 人物生成引擎。
+- Character Data：统一管理人物部件、姿势、服装、发型、配饰和风格素材。
+- Web Studio：可视化组合、编辑、预览、保存和导出。
+
+这六个项目不应该被当成六套完整方案照搬，而应该拆解出各自最值得学习的技术能力。
+
+## **一、先建立研究框架**
+
+## **六个项目的技术定位**
+
+[Design Like a Pro: 19 Illustration Tools Every Web Designer Needs! - Web Courses -](https://images.openai.com/static-rsc-4/PW4guI1CigaPWjZhSzF0V1ByZOqIRMQS3n1hgHI7C0nl25UGtgECbYBO0By8sOwNPF6utQ0k9SMRU4gFdrbQHVaFHbjxDgVez4GM7vu5T0MU-LCQt8NnCNZUm7IYStzOLUlbuwA4DGDmxe-wYOMOWwZWL6iuITJFvLDcv82FpwM?purpose=inline)
+
+**1. Open Peeps**
+
+素材拆分与组合
+
+人物部件、插画素材、组件变体和组合规则。
+
+[Humaaans - Awwwards Honorable Mention](https://images.openai.com/static-rsc-4/Xx5rZT-GbWj-Od5C9BvKcnOI1ewWX_vr3luiJ0aJCg_rAkOmV_GYnjpBI0HQIGACsMf7Y9P_RwG-QzaZSDzCDC5vAM-jaQhfq5NVg12uMAqKJQggT3fStkxgcGzQNDP_qcf6yvIYnYXnJRucNlylSGCV5Xf9iIXkQNWo0x1qHkQ?purpose=inline)
+
+**2. Humaaans**
+
+服装与姿势组合
+
+身体、服装、手臂、腿部和人物构图。
+
+[【girl_01】立ち絵素材【4/29更新】 - #99cafe - BOOTH](https://images.openai.com/static-rsc-4/9p-m4HSUEcDHDqWZu9GKPUoh9AjjjV7scNeTB-NuDTPH9scvquLwRxcip1QBJowqr0PCbuxJYOzQ_H7xpmmw-Wg05c7QxPupG_k3zb4asH82dje-RSk4meQm5G68GztWE0cYgtMN9qJPG13zZH1xI2g7ENgT3RO81MN9x7XICgA?purpose=inline)
+
+**3. anime-character-creator**
+
+参数化 SVG 绘制
+
+几何图形、路径、比例参数和程序化生成。
+
+[Sapiens: Free Character Builder App by Dash for UI8 on Dribbble](https://images.openai.com/static-rsc-4/EXYkfCehgeIkMHHkQ715jaRTmttbOzmVSz5R5b3cnDjZf2cT35tQEAOKo7ddLZxLcMS-uotL2s1yYvaupbWdXARA4Ll5-5ahr-NFmkDhYj3nXl0Fw2CSdduT-W-CYQAr8OajDGEtiycV2rLCWg2zKJa-adb6eUl0G-hiw2_P0-A?purpose=inline)
+
+**4. Sapiens Character Builder**
+
+可视化编辑器
+
+人物预设、素材切换、编辑体验和工作流。
+
+[Issues · ubik23/charactercreator · GitHub](https://images.openai.com/static-rsc-4/oOaZ7j5KgAa01zPmfvlmQJ1N2rWVjmPysPo3jcxJylBw_pjwvMHMWJzvJD5xvtook6W6-ilUKLOqGGyeHXx95AuEB0UA3S21xJftqug_jlIr6nAUUMWYwbt_NaENbvF_i1DsjPPif4dkhkkcXrY90SfQt49ZPiP3cD1bgdYJ_CQ?purpose=inline)
+
+**5. charactercreator**
+
+JSON 配置驱动
+
+配置结构、素材注册、渲染与编辑器的关系。
+
+[2D动画人物制作软件,2D动画角色制作软件 - 万彩骨骼大师官网](https://images.openai.com/static-rsc-4/l0qQv4xX3k44KaoVvPQtFYGvTm6ueceAIAtuNr21mqMvBrlRrNWhz0Zsr5EZ_piAdY4MIkJijf0AlZHEqXtl601S3rqj_JPJCcGv2XginSU6j4ckF3jIYhB8xiW4pS-08cF0Ubu38xqUfgnBd8H0pY7ZSSmvmMGDfxIWQnBknSo?purpose=inline)
+
+**6. animeStudio**
+
+骨骼与姿势系统
+
+关节、骨骼、IK、动画和动作控制。
+
+研究过程中尤其要区分三件事：
+
+1. 项目实际公开实现了什么。
+2. 我们能从它的设计中提取什么经验。
+3. 哪些能力需要我们自己重新设计。
+
+例如，某个项目支持人物部件组合，并不意味着它就具有真正的骨骼系统；能够导出 SVG，也不意味着它的绘制过程是参数化的。
+
+## **二、逐个项目的技术研究**
+
+### **1. Open Peeps：人物素材如何拆分成积木**
+
+[Open Peeps: A hand-drawn illustration library | Product Hunt](https://images.openai.com/static-rsc-4/c9hI91_OoqlDfD4NW2CdjaLinppuOLhMMDMAsaVho_eW94u3CssdEpcu8ohGk4aFA3OVMJC3v0y1aArkn5nZl_g1D2jVTJ-85MzT62wvPjhc6TTR830CqE1Npb0vz47M72OSb1rwSYMj89fo-NdpX_8UKd6ijFkCrWd9OQ44TcM?purpose=inline)
+
+[パーツを組み合わせてイラストを作成できる「Open Peeps」 | webclips](https://images.openai.com/static-rsc-4/1WIs2uyihlVPgGZj6e1e_oeMCShImw7hOYO--2oWDZQkjK2gl1c9ypnJPyqM6PkvQUiWtLbBxnML3lHs5ui8iyLTUH-ym1mZ-7K-5yEmzPgVrmdOBypGQr7hNmwcgXbE86VtsJhhf9VHAVR_tCK9RWK9rPiMR4SzwiXLEmJUU_Q?purpose=inline)
+
+[Introducing Open Peeps: Your New Avatar Library! | by Aplan | Medium](https://images.openai.com/static-rsc-4/0sSYCLqPDNZxAruR-5XARr5NkGF8sV6awVAjKrpRl8adO4MNFxKCRtrlRscWDzaEl0bJscJiJbly4kKHXbAl8UpB_Sn4hHvG6heZ-CjPcIXp2HC4JRTC3ZtH0fkYMDCPxlciwD6mS4QvTxMoCETV_5-N59YNPQcWOJTf4rI4wpk?purpose=inline)
+
+11
+
+官方入口：[Open Peeps](https://www.openpeeps.com/?utm_source=chatgpt.com)
+
+官方明确采用矢量部件积木式设计，包括手臂、腿、情绪、服装、发型以及站立和坐姿。采用 CC0 公共领域许可。
+
+[image](https://www.google.com/s2/favicons?domain=https://openpeeps.com\&sz=32)
+
+Open Peeps+1
+
+
+
+**值得深入学习的不是它画得怎么样，而是它怎么组织素材。**
+
+我建议重点拆解以下几个层次：
+
+| 层级         | 组件 | 组合职责     |
+| ---------- | -- | -------- |
+| Head       | 头部 | 脸型、头部轮廓  |
+| Hair       | 发型 | 前发、后发、发束 |
+| Face       | 面部 | 眼睛、眉毛、嘴巴 |
+| Expression | 表情 | 开心、惊讶、平静 |
+| Torso      | 躯干 | 身体基础形态   |
+| Arms       | 手臂 | 左右手臂、手势  |
+| Legs       | 腿部 | 左右腿、鞋子   |
+| Outfit     | 服装 | 上衣、裤子、裙子 |
+| Accessory  | 配饰 | 帽子、眼镜、包  |
+
+**最重要的工程经验：部件不应该只是图片，而应该有明确的组合关系。**
+
+例如：
+
+- 后发应该在头部后面。
+- 头部应该在躯干上面。
+- 前发应该覆盖头部。
+- 手臂可能位于躯干前面，也可能位于躯干后面。
+- 手部需要与前臂连接。
+- 衣服需要适配身体轮廓。
+
+这意味着你的素材库必须具备：
+
+1. 组件分类。
+2. 组件之间的连接锚点。
+3. 图层顺序。
+4. 兼容性规则。
+5. 组件变体。
+6. 组合预览。
+
+**可以直接借鉴的设计：**
+
+建立一个 `Character Part Registry`，所有 SVG 素材通过统一注册机制管理，而不是在 React 页面里直接维护大量 SVG 文件路径。
+
+例如：
+
+```
+interface CharacterPart {
+  id: string;
+  category: string;
+  style: string;
+
+  svg: string;
+
+  anchors?: {
+    neck?: Point;
+    shoulder?: Point;
+    wrist?: Point;
+    hip?: Point;
+  };
+
+  layer: number;
+
+  compatibleWith?: string[];
+}
+```
+
+注意：这是建议你建立的数据契约，不是 Open Peeps 官方的数据结构。
+
+**我的判断：Open Peeps 最值得借鉴的是素材库的模块化思想，不建议直接复制它的拼装方式作为你的完整引擎。**
+
+### **2. Humaaans：服装与身体组合，以及视觉统一**
+
+[Humaaans- Mix & Match illustration library - Design Anything](https://images.openai.com/static-rsc-4/GGQrkm7VbNymDHxg3QW8_tuxWsa4EKtXr2jSB2mCvlsi_wAQEv-vwRVAXBTb94t16Pc9F6x-zSImZSBlkgdKaPqNTXf_YqjCfB6OWnlwYwqhbN2mtazlQ4_NeFk9OXGjMWXNKQHEjlyRxa_6hn5ZlD8Z7aT7x0vYnDMA9F-HjDg?purpose=inline)
+
+[おしゃれな人物イラスト素材humaaansを堂々と使ってみた話｜飯島章嘉](https://images.openai.com/static-rsc-4/0gyZJaKpGhLeL4ZBasEC0v9rea2iQSL49i73TyEcmF7E3I_vP3yTnQGcYyJohOdLg4Nohrs1gli5bOni3t4-rvoDmjP-Uym3WKIHOGua3RbEtsZGZu2EVt8V1n4Z5yL2uYrTLuIhmEYmK68ioWLG5vHV5zZhQMQZnEBLHNCHWO0?purpose=inline)
+
+[Humaaans: Mix & Match illustration library | Lapa Ninja](https://images.openai.com/static-rsc-4/NLrqTV4Yw-nP4pfhES93LPBkRx8XJMOMc19n5TAgFDmqYMP4hBf3RF9ud5Hg6KIymwxDOB9ZNE5geMGU-wimrn5NGh4vkinOQeIIZBOu-yv4T4RntOHBdUX2OIcFXFYD-qql6t-KO66lqx4RWTZ9-BUOjansq8qgaieRlbvCwTo?purpose=inline)
+
+7
+
+官方入口：[Humaaans](https://www.humaaans.com/?utm_source=chatgpt.com)
+
+素材入口：[Humaaans Gumroad](https://pablostanley.gumroad.com/l/humaaans?utm_source=chatgpt.com)
+
+Humaaans 的核心价值是把人物设计拆分为可以在设计工具中自由组合的矢量部件。
+
+与 Open Peeps 相比，它特别值得研究的是**服装、人体姿势与整体构图的关系**。
+
+#### **重点一：服装不是独立图片**
+
+服装与人体必须有匹配关系。
+
+例如：
+
+- 短袖需要匹配肩膀和手臂位置。
+- 长袖需要覆盖手臂的一部分。
+- 裤子需要适配腰部、胯部和腿部。
+- 裙子需要匹配腰部、裙摆和腿部遮挡。
+- 外套可能需要在身体和手臂之间进行图层排序。
+
+因此，建议你把服装拆成：
+
+```
+Outfit
+├── Inner
+│   ├── Shirt
+│   └── Vest
+├── Outer
+│   ├── Jacket
+│   ├── Coat
+│   └── Cardigan
+├── Bottom
+│   ├── Pants
+│   ├── Jeans
+│   └── Skirt
+├── Shoes
+└── Details
+    ├── Collar
+    ├── Buttons
+    └── Belt
+```
+
+#### **重点二：姿势决定服装形态**
+
+这是非常重要的一个问题。
+
+同一件衣服，在不同姿势下，视觉形态可能完全不同。
+
+例如：
+
+- 双手自然下垂。
+- 双手交叉。
+- 单手叉腰。
+- 双手插兜。
+- 坐姿。
+- 手臂抬起。
+
+如果只是简单替换衣服 SVG，就会产生明显的穿模和遮挡问题。
+
+建议你的系统采用：
+
+**Pose → Body Geometry → Outfit Adaptation → Layer Composition**
+
+即先确定身体姿势，再根据姿势适配衣服，而不是先画衣服再随意叠加。
+
+#### **重点三：视觉风格一致性**
+
+不同素材必须保持一致的：
+
+- 描边粗细。
+- 颜色体系。
+- 人体比例。
+- 线条转折。
+- 阴影处理。
+- 细节密度。
+
+这对你后续同时支持二次元、新中式、现代都市等风格尤其重要。
+
+**我的判断：Humaaans 是服装系统和姿势适配系统的重点参考对象。**
+
+不过，它主要是设计素材组合体系，不应误认为它已经实现了程序化骨骼变形。
+
+### **3. Anime Character Creator：最值得研究的程序化 SVG 绘制路线**
+
+[立ち絵 - RISAのポートフォリオ](https://images.openai.com/static-rsc-4/OHAEwlInAVG2GNZ1mChHzuzsYi1U1cvDEp51y4kJxcg2FYX3v259JMeq5XUSWlgTp_YCioMJXfanzSuElIlYW54ZhU3BKsqlRqsSMLXiNnPwyYrZwaJWPxuEBvYirBFB2Lh7-4F7kb9Na4oUjuL_5AHRFGaUuXHTlhvm7l-M5UE?purpose=inline)
+
+源代码：[GitHub - rhedak/anime-character-creator](https://github.com/rhedak/anime-character-creator?utm_source=chatgpt.com)
+
+六个项目中，最值得深入阅读源码的项目之一
+
+这个项目与你的技术目标非常接近。
+
+它不是把现成的人物 PNG 拼接起来，而是通过程序直接生成 SVG。
+
+官方 README 明确介绍：
+
+- 头发发束是参数化矢量形状。
+- 眼睛、衣服褶皱、纽扣等通过代码绘制。
+- 使用人体比例锚点定位图形。
+- 不同人物通过参数配置生成。
+- 支持 SVG 和 PNG 导出。
+- 不需要在绘制时调用图像生成模型。
+
+  [image](https://www.google.com/s2/favicons?domain=https://github.com\&sz=32)
+
+  GitHub
+
+
+
+#### **3.1 最值得学习：Skeleton Anchors**
+
+这个项目不是给每个图形随意填写绝对坐标。
+
+它首先定义人体比例和位置锚点。
+
+例如：
+
+[Anatomy drawing, part 1: Simplified Skeleton by CoatiTail on DeviantArt](https://images.openai.com/static-rsc-4/zTKCXQLb9dGBUkpijgU_gLj8neUtI4A18RwbCpkz0RursuYRlvmxPPglUl3XxU0-pPcQpLUaf19yOsxGhN8xzHvQwvYelav7btI4yAU5E6SCBdEe8zRQ07XJNC44dA6o1m9b5eoWFBq5Hyxk4gVt2RjjJJc8KZ_3GfxbFkYawSY?purpose=inline)
+
+[deviantart.com](https://www.deviantart.com/coatitail/art/Anatomy-drawing-part-1-Simplified-Skeleton-837207000?utm_source=chatgpt.com)
+
+可以抽象成：
+
+```
+interface Skeleton {
+  headCenter: Point;
+  headRadius: number;
+
+  neckY: number;
+  shoulderY: number;
+  waistY: number;
+  hipY: number;
+
+  kneeY: number;
+  footY: number;
+
+  shoulderWidth: number;
+  waistWidth: number;
+  hipWidth: number;
+}
+```
+
+然后让身体部件根据这些锚点绘制。
+
+官方 API 文档还明确提供 `buildSkeleton()`，通过头身比等参数计算人体结构。
+
+[image](https://www.google.com/s2/favicons?domain=https://github.com\&sz=32)
+
+GitHub
+
+
+
+这意味着：
+
+改变头身比例，不需要重新手工修改每一个 SVG 图形的位置。
+
+这是非常值得借鉴的架构。
+
+#### **3.2 程序化绘制**
+
+它把不同人体部件封装为独立绘制函数。
+
+可以理解为：
+
+```
+renderCharacter()
+    │
+    ├── renderBackHair()
+    ├── renderBody()
+    ├── renderOutfit()
+    ├── renderArms()
+    ├── renderNeck()
+    ├── renderHead()
+    ├── renderEyes()
+    ├── renderMouth()
+    └── renderFrontHair()
+```
+
+每个函数根据：
+
+- 人体骨架。
+- 角色参数。
+- 颜色配置。
+- 部件参数。
+
+生成 SVG 片段。
+
+最后统一组装成完整 SVG。
+
+#### **3.3 比例变化时，服装也跟着变化**
+
+这是该项目非常值得学习的一个设计。
+
+它通过骨架映射人体形态，使身体和穿戴的服装共同适配比例变化，而不是单独缩放每一个部件。
+
+[image](https://www.google.com/s2/favicons?domain=https://github.com\&sz=32)
+
+GitHub+1
+
+
+
+对于你的系统，这可以解决：
+
+- 高矮不同的人物。
+- 不同头身比例。
+- 肩宽变化。
+- 腰部比例变化。
+- 服装与身体的匹配问题。
+
+#### **3.4 建议深入阅读的源代码**
+
+官方项目已经提供相应文档和 TypeScript 源码。建议按以下顺序阅读：
+
+| 阅读顺序 | 位置                     | 研究重点        |
+| ---- | ---------------------- | ----------- |
+| 1    | `ts/src/model.ts`      | 参数数据模型      |
+| 2    | `ts/src/skeleton.ts`   | 骨架和比例锚点     |
+| 3    | `ts/src/presets.ts`    | 预设角色        |
+| 4    | `ts/src/render.ts`     | SVG 渲染入口    |
+| 5    | `ts/src/` 中各绘制模块       | 头发、脸部、身体、服装 |
+| 6    | `docs/architecture.md` | 整体架构        |
+| 7    | `docs/api.md`          | 公共 API      |
+
+**我的判断：这是六个项目中，最应该认真研究其底层代码的项目。**
+
+但也要注意：它当前展示的角色、比例和造型体系比较有限。你的目标是更完整的角色素材引擎，需要在此基础上建立更强大的部件注册、姿势和兼容性系统。
+
+### **4. Sapiens Character Builder：如何设计人物可视化组合器**
+
+[Sapiens: Free Character Builder App by Dash for UI8 on Dribbble](https://images.openai.com/static-rsc-4/EXYkfCehgeIkMHHkQ715jaRTmttbOzmVSz5R5b3cnDjZf2cT35tQEAOKo7ddLZxLcMS-uotL2s1yYvaupbWdXARA4Ll5-5ahr-NFmkDhYj3nXl0Fw2CSdduT-W-CYQAr8OajDGEtiycV2rLCWg2zKJa-adb6eUl0G-hiw2_P0-A?purpose=inline)
+
+[Sapiens Character Builder - Awwwards SOTD](https://images.openai.com/static-rsc-4/ufK_ZqpqKDQP-b1OBlLRr_pmCUNF0vHIo6MP_iYBPjvOpbb_X0rRYEbVq2bcIH7RnT-8sehHmqM3Vb_RRIq0Mt8UzT-e70kep9ByWojDkJty3rxm5qSIj51XZ0k2ntbiQ1kmOhAa2GDoeIt7VZjvefZGJOJJbeZGuex71S633Lg?purpose=inline)
+
+[Sapiens Character Builder Library](https://images.openai.com/static-rsc-4/PkVb6z7l_rj5mITUlph6y-35AE_RnFoiPlmHCWzZI3t2AnyVSUKNSUObPBrQL4trkZ9_uENB9lbhsHJGmffiMMaJfr9GDXGijiiPvS77IrzI6bpJ6ycX0Qxi5Mq87Y1nPlBTEWHgl5mit4jPDSTRvye9yuWuzoPiBfoKO_1zeyo?purpose=inline)
+
+10
+
+项目入口：
+
+- [在线体验 Sapiens](https://sapiens.ui8.net/?utm_source=chatgpt.com)
+- [UI8 产品资料](https://ui8.net/ui8/products/sapiens-character-builder?utm_source=chatgpt.com)
+- [Gumroad 素材资料](https://ui8.gumroad.com/l/vAec?utm_source=chatgpt.com)
+
+Sapiens 和前面三个项目有明显区别。
+
+它不仅提供人物素材，还提供一个面向用户的组合工具。
+
+官方产品介绍列出的能力包括：
+
+- 3,000 多种组合。
+- 4 种姿势。
+- 3 种视觉风格。
+- 10 多种背景。
+- 可编辑矢量素材。
+- Sketch 和 Figma 支持。
+
+  [image](https://www.google.com/s2/favicons?domain=https://ui8.net\&sz=32)
+
+  UI8+1
+
+
+
+#### **4.1 重点研究编辑器的信息架构**
+
+你的 Web Studio 可以参考它的交互思路。
+
+我建议把工作区域划分成：
+
+## **Character Studio 概念布局**
+
+**Character Studio**
+
+Undo
+
+Redo
+
+Export
+
+**素材选择**
+
+Style / Pose / Hair / Face / Outfit / Accessory
+
+发型
+
+脸型
+
+表情
+
+上衣
+
+下装
+
+配饰
+
+**人物预览画布**
+
+[Elegant woman in a fashionable outfit. Modern female character in a fashionable jacket and long trousers.](https://images.openai.com/static-rsc-4/Bh8yCoYifKUKwudXzL1DKThOCICsW5UxWBFkUmETA1hvnSBotw9x42lxq21DKy_pTxlChbzACnkN9HRK4DYvWR1BYwS2YLNc76fpiL4CdCWAEYRd5MsY4KvFicjHvkic6RfHIDehtQy_dCq7QfYjAKojX2ven5KiyLpNJvIJNyKiMu6UYyBImvaIoD-RNjNI?purpose=inline)
+
+实时预览 · 组合效果
+
+**属性面板**
+
+颜色、比例、图层、部件位置、姿势参数、随机生成。
+
+#### **4.2 重点研究交互模式**
+
+| 功能   | 应有的交互    |
+| ---- | -------- |
+| 风格选择 | 切换整套视觉体系 |
+| 姿势选择 | 切换人物身体结构 |
+| 发型选择 | 即时替换     |
+| 服装选择 | 按类别筛选    |
+| 颜色选择 | 修改素材颜色   |
+| 背景选择 | 改变场景     |
+| 随机生成 | 重新组合人物   |
+| 导出   | 下载完整矢量文件 |
+
+这里有一个重要的产品设计经验：
+
+**不要让用户直接面对所有底层参数。**
+
+先提供直观的素材选择和预设，再把高级参数放进可展开的属性面板。
+
+这也符合你之前提出的渐进式展示原则。
+
+#### **4.3 Sapiens 的局限**
+
+它主要是设计软件中的素材组合系统，并不是一个开放的 TypeScript 程序化绘制引擎。
+
+因此：
+
+- 学习编辑器的交互。
+- 学习素材分类。
+- 学习预设组合。
+- 学习视觉风格的一致性。
+
+不建议直接把它当成底层 Engine 的技术基础。
+
+### **5. ubik23/charactercreator：配置驱动的 SVG 人物编辑器**
+
+[Jak stworzyć ludzką twarz w Internecie](https://images.openai.com/static-rsc-4/dK00q-vbr33OckR1AFzUA94auQS9r8kAdLKjlFR8TEo3PimgkA9RolF0SFmXDh4plJwedz2PyQf0oghzV1doPksSJ1FMVNPniV8q8Rfj9S0Spem_PixlAngD0unOd3MrmJlUtIbFAnz28ccuxSk40jeZUXxqbTvnQIr93XTT2io?purpose=inline)
+
+[5 Tools To Create Character Online For Free | Medium](https://images.openai.com/static-rsc-4/S45iwKYZhRP6kvRf3AYvuvueQRzQE3AaJJsAGqBEw2BMo6uRxRgX002akW9j7eiH2s_htfAfjvXvykb6AaGPFOVSpz43mLKYkmDo_deVTcLQXGqD19ArMEgtD7lTgRZc2KfcML6vGNd1pBiC84CMxDIgPhgO4eZGsyAjDZl5NiE?purpose=inline)
+
+[Charactercreator.org by 8oni on DeviantArt](https://images.openai.com/static-rsc-4/rnFYu9O2wdYB-Dx9iHn50dWPvK551rmtLTd07t9fZykM2Igb454E1hG2ideC2AioR5n27Nvhf8VK6yJLqmpJVNM-IGWaYuKqMnFcBdN37smw-qO7Bv2JYpcFH1mUfNXxnqUL2fGnUJYn0HNuMlNCgpsFts4lgBs-tTlrLS4xEpk?purpose=inline)
+
+7
+
+源代码：[GitHub - ubik23/charactercreator](https://github.com/ubik23/charactercreator?utm_source=chatgpt.com)
+
+在线体验：[charactercreator.org](https://charactercreator.org/?utm_source=chatgpt.com)
+
+重点研究 JSON、素材注册、图层系统
+
+这是一个比较值得阅读的真实代码项目。
+
+它的 GitHub 仓库包含：
+
+- `src/`
+- `scripts/`
+- `config-sample.json`
+- `json-notes.md`
+- `package.json`
+
+项目本身是通过菜单让用户选择不同部件，最终生成可以下载的 SVG 人物。
+
+[image](https://www.google.com/s2/favicons?domain=https://github.com\&sz=32)
+
+GitHub
+
+
+
+#### **5.1 SVG 分层机制**
+
+它的架构介绍有一处特别值得注意：
+
+**不同素材可以由多个 SVG 图层构成，而且图层顺序决定二维人物的前后遮挡关系。**
+
+例如：
+
+```
+Character
+│
+├── Layer 01: Background
+├── Layer 02: Back Hair
+├── Layer 03: Body
+├── Layer 04: Legs
+├── Layer 05: Pants
+├── Layer 06: Shirt
+├── Layer 07: Arms
+├── Layer 08: Head
+├── Layer 09: Face
+├── Layer 10: Front Hair
+└── Layer 11: Accessories
+```
+
+这里的关键不是具体图层数量，而是：
+
+- 每个图层有明确职责。
+- 图层可以显示和隐藏。
+- 部件选择可以改变对应图层。
+- 最终根据层级顺序组合 SVG。
+
+这和你的目标高度相关。
+
+#### **5.2 JSON 配置驱动**
+
+它提供 `config-sample.json`，值得专门研究配置文件与编辑器的关系。
+
+我建议你的配置系统采用以下结构：
+
+```
+Character Data
+│
+├── styles.json
+├── poses.json
+├── characters.json
+│
+├── parts/
+│   ├── heads.json
+│   ├── hair.json
+│   ├── faces.json
+│   ├── outfits.json
+│   └── accessories.json
+│
+├── compatibility/
+│   ├── pose-rules.json
+│   ├── outfit-rules.json
+│   └── style-rules.json
+│
+└── presets/
+    ├── anime.json
+    ├── modern.json
+    └── chinese.json
+```
+
+这套目录是我建议你建立的结构，并不是原项目的目录。
+
+#### **5.3 值得学习的工程边界**
+
+它的 SVG 素材、菜单和图层控制有一定耦合关系。
+
+你的系统应该进一步抽象：
+
+```
+JSON Configuration
+       │
+       ▼
+Character State
+       │
+       ▼
+Character Engine
+       │
+       ├── Validate
+       ├── Resolve Parts
+       ├── Resolve Compatibility
+       ├── Resolve Layers
+       └── Render SVG
+                │
+                ▼
+             SVG Output
+```
+
+React 只负责编辑器和用户交互。
+
+Engine 不应该依赖 React。
+
+#### **5.4 一个非常重要的许可问题**
+
+这个仓库明确说明：
+
+- 代码采用 AGPL。
+- `src/layer/` 中的素材采用 CC-BY-NC，除非另有适用授权。
+
+  [image](https://www.google.com/s2/favicons?domain=https://github.com\&sz=32)
+
+  GitHub
+
+
+
+因此，不要因为它是 GitHub 开源项目，就把它的素材直接放进你的商业素材库。
+
+**我的判断：值得借鉴它的配置和图层思路，但要自己建立新的素材体系。**
+
+### **6. animeStudio：骨骼、姿势、IK 与 SVG 变形**
+
+[Top 10 Phần Mềm làm Phim Hoạt Hình Dễ Sử Dụng và Hiệu Quả - Mytour.vn](https://images.openai.com/static-rsc-4/PH5VH0kcxUABlntk5c9r-ZNDn9UCiYrkMTnL5RZ3SQW59O_KN9ZRuxIYyhVojHK45leM9T_kRewXykEjr0LWU_jSlvxZWswgusYkvdaDHA3R9_D94AFgWqIPPa_8B594lZ-k3O-0Hv_lFcesPqn5kbh6wHlg-9gvAL-damAUtXw?purpose=inline)
+
+[Smith Micro unveils upgrades for Anime Studio animation apps | Macworld](https://images.openai.com/static-rsc-4/0yPEWWjmSCZOONkCA47dZ_g53YLZVqMWMZL9FT6sWQDZ2E1lAI2L8fuWlX8BbSdcpawxYIURS_Del1GGFhQaP3opluEbKqUsMV9p7_Qs2EnumSEzpTT0GvrHe0JSgpt09uBbQJ57hafPFLAgpqNZrHRdZcVru32wD2XO_59oMEA?purpose=inline)
+
+[Character Walk Cycle 04 3/4 Back View - character walk cycle 04 3/4 back... | Cycling, Character, Walking](https://images.openai.com/static-rsc-4/wPyQEqhndIXKrG-fvHjLE1L_Ys89MKPe2sKm0fvBUFiv-__nJrOPXTe7zPKkjQMRid1bEkSvpPjcOe_-DZ0txx5m2ciXANxR3o9Qn2g4jc0rdnuAUbIuL9t98FFFzIx9WEtVXMF8aRnKQ60fKTIYbyrA4-Okh5-oHF16nJnNyDo?purpose=inline)
+
+11
+
+源代码：[GitHub - denerFernandes/animeStudio](https://github.com/denerFernandes/animeStudio?utm_source=chatgpt.com)
+
+骨骼和姿势系统的重点参考
+
+这个项目值得特别关注。
+
+它实际上比普通的 SVG 角色编辑器复杂得多。
+
+它是一套 2D/2.5D 动画引擎，人物 SVG 与骨骼绑定，同时包含：
+
+- 正向运动学。
+- 两段式 IK。
+- FABRIK IK。
+- 旋转限制。
+- 物理模拟。
+- 形变器。
+- 姿势库。
+- 时间轴。
+- 表情与口型。
+- SVG 渲染和视频输出。
+
+这些能力均能在它的项目说明中找到。
+
+[image](https://www.google.com/s2/favicons?domain=https://github.com\&sz=32)
+
+GitHub
+
+
+
+#### **6.1 先理解骨骼与人体部件的关系**
+
+[Charlotte Wilkinson](https://images.openai.com/static-rsc-4/v9NPdqaSalEx-37QBMLt69v-CoRhgGjMONNSvahIKlSd-sglAJfVQjdUbENDf9N1AGTqtLybgbw6tTVXnPRBTtySKxdE3N2stteUfYO63vTkzHsqPRdxhpGF4UJoe9J7s_lQmjYWDbU4Ew0sCdd6KHxmAAXa7cge6xS_mYNBl8k?purpose=inline)
+
+[abertay.ac.uk](https://www.abertay.ac.uk/abertay-digital-graduate-show/showcase/charlotte-wilkinson/?utm_source=chatgpt.com)
+
+可以把人物抽象为：
+
+```
+Root
+│
+└── Pelvis
+    │
+    ├── Spine
+    │   ├── Chest
+    │   │   ├── Neck
+    │   │   │   └── Head
+    │   │   ├── Left Shoulder
+    │   │   │   └── Upper Arm
+    │   │   │       └── Forearm
+    │   │   │           └── Hand
+    │   │   └── Right Shoulder
+    │   │       └── Upper Arm
+    │   │           └── Forearm
+    │   │               └── Hand
+    │   │
+    │   ├── Left Thigh
+    │   │   └── Left Shin
+    │   │       └── Left Foot
+    │   │
+    │   └── Right Thigh
+    │       └── Right Shin
+    │           └── Right Foot
+```
+
+这里有两个概念不能混淆：
+
+- **Skeleton**：定义身体结构、关节及其关系。
+- **SVG Parts**：负责绘制实际可见的人体、衣服和头发。
+
+骨骼不是人物素材，SVG 也不天然具有骨骼。
+
+你需要建立两者之间的绑定关系。
+
+#### **6.2 IK：反向运动学**
+
+IK 是这个项目值得重点学习的部分。
+
+普通 FK（正向运动学）：
+
+```
+肩膀旋转
+   ↓
+上臂移动
+   ↓
+肘部移动
+   ↓
+前臂移动
+   ↓
+手腕移动
+```
+
+IK（反向运动学）：
+
+```
+指定手的位置
+      ↓
+计算手腕位置
+      ↓
+计算肘部角度
+      ↓
+计算肩部角度
+      ↓
+得到手臂姿势
+```
+
+例如用户拖动手部，让角色把手放到腰上，IK 可以帮助计算整个手臂的姿势。
+
+这对你的角色编辑器有很大帮助。
+
+但第一版不一定需要完整 IK。
+
+我建议：
+
+1. 先做姿势预设。
+2. 再做关节旋转。
+3. 再做手脚拖拽。
+4. 最后加入 IK 求解。
+
+#### **6.3 特别值得关注：变形器**
+
+这个项目还有一个比普通骨骼更值得关注的功能：
+
+**Free-form lattice（自由形态网格变形）。**
+
+[Quick Guide for FFD Effect](https://images.openai.com/static-rsc-4/J3AEd9Ax2iomy057qb9C52jXavrwAqS1F49bfUM2Z8vlJb8scjPLsfK_zoyDx_qfaQ9V4DZWtbOz4vqtMgMcck18qLsXKWRNsCYGugea6Xzh0XM4ukNMIlUqxUxojro0QROlKFFt9c4a5kCmfVBYMv1XQbAT7y3dyu8iAX7lGys?purpose=inline)
+
+[manual.reallusion.com](https://manual.reallusion.com/Cartoon-Animator/Content/Resources/5.0/08-FFD/Quick-Guide-for-FFD-Effect.htm?utm_source=chatgpt.com)
+
+这正是你之前提到的网格式姿势处理思路。
+
+它和简单的 SVG `transform="rotate(...)"` 不一样。
+
+简单旋转只能让整个部件旋转。
+
+网格变形可以改变一个区域内部的形状。
+
+例如：
+
+- 头部转向。
+- 脸部轮廓调整。
+- 衣服局部弯曲。
+- 身体局部压缩。
+- 头发跟随身体产生形变。
+
+animeStudio 的官方说明确实列出了自由形态网格、弯曲、鼓包/挤压等 Deformer 能力。
+
+[image](https://www.google.com/s2/favicons?domain=https://github.com\&sz=32)
+
+GitHub
+
+
+
+#### **6.4 这个项目的架构尤其值得研究**
+
+它并不是把所有内容都写进一个大文件。
+
+官方仓库有明确的模块划分：
+
+| 模块                    | 职责               |
+| --------------------- | ---------------- |
+| `packages/core`       | 数据格式、骨骼、IK、物理、渲染 |
+| `packages/react`      | React SVG 渲染器    |
+| `packages/remotion`   | 视频渲染适配           |
+| `packages/import-svg` | 分层 SVG 导入        |
+| `packages/lottie`     | Lottie 导出        |
+| `packages/cli`        | 命令行              |
+| `apps/editor`         | 角色编辑器            |
+| `apps/desktop`        | 完整桌面制作工具         |
+
+项目还采用 JSON 文档描述角色、场景和动画。
+
+[image](https://www.google.com/s2/favicons?domain=https://github.com\&sz=32)
+
+GitHub
+
+
+
+**这套分层思想特别适合你的 Character Engine + Web Studio 架构。**
+
+但要注意，它主要解决动画和角色制作问题，远超你当前静态人物生成的第一阶段需求。不要一开始就把整个动画引擎搬进来。
+
+## **三、六个项目横向技术对比**
+
+这是最重要的一张表。它能帮助你决定哪些东西应该进入自己的工程。
+
+| 技术能力       | Open Peeps | Humaaans | Anime Creator | Sapiens | charactercreator | animeStudio |
+| ---------- | ---------- | -------- | ------------- | ------- | ---------------- | ----------- |
+| 模块化素材      | 强          | 强        | 中             | 强       | 强                | 支持          |
+| 服装组合       | 强          | 强        | 支持            | 强       | 支持               | 支持          |
+| 预设姿势       | 强          | 强        | 有限            | 4 种     | 有                | 有           |
+| 参数化 SVG 绘制 | 非核心        | 非核心      | **核心**        | 非核心     | 部分               | 支持          |
+| 骨架锚点       | 非核心        | 非核心      | **核心**        | 非核心     | 非核心              | **核心**      |
+| IK         | 无          | 无        | 非核心           | 无       | 非核心              | **支持**      |
+| 网格变形       | 无          | 无        | 非核心           | 无       | 非核心              | **支持**      |
+| JSON 驱动    | 非核心        | 非核心      | **支持**        | 非核心     | **支持**           | **支持**      |
+| 可视化编辑器     | 设计工具       | 设计工具     | Web 工具        | **核心**  | **核心**           | **核心**      |
+| 动画系统       | 无          | 无        | 非核心           | 无       | 无                | **核心**      |
+| SVG 导出     | 素材本身       | 素材本身     | **支持**        | 矢量素材    | **支持**           | **支持**      |
+
+这里的强弱是根据项目公开能力和产品定位做的定性判断，不是统一测试环境下的性能评分。
+
+## **四、我认为真正应该借鉴的技术组合**
+
+不能简单选择其中一个项目作为基础。
+
+我更建议采用下面这种组合：
+
+## **你的 Character Engine 技术架构**
+
+产品层
+
+**Character Web Studio**
+
+React + TailwindCSS + Vite
+
+人物编辑、姿势选择、素材选择、实时预览、随机生成、导出。
+
+核心引擎
+
+**Character Engine（纯 TypeScript）**
+
+**Character Model**
+
+角色数据模型
+
+**Pose Engine**
+
+骨架与姿势
+
+**Part Resolver**
+
+部件解析
+
+**Compatibility**
+
+兼容性检查
+
+**Layer Engine**
+
+遮挡与图层
+
+**SVG Renderer**
+
+程序化绘制
+
+**Deformer**
+
+局部形变
+
+**Export**
+
+SVG / PNG 输出
+
+素材与数据层
+
+**Character Data Registry**
+
+SVG Parts / Styles / Poses / Outfits / Expressions / Accessories / Presets / Rules
+
+建议架构：引擎与素材解耦，Web 与引擎解耦。
+
+### **1. 素材层：学习 Open Peeps + Humaaans + Sapiens**
+
+解决：
+
+- 人物如何拆分。
+- 部件如何复用。
+- 服装如何适配。
+- 不同风格如何保持统一。
+- 如何管理大量 SVG 素材。
+
+### **2. 绘制层：学习 Anime Character Creator**
+
+解决：
+
+- 如何通过 TypeScript 绘制 SVG。
+- 如何根据锚点定位。
+- 如何参数化人体比例。
+- 如何生成头发、脸部和服装。
+- 如何让不同角色共享绘制函数。
+
+我尤其建议采用两种绘制方式并存：
+
+| 绘制方式       | 适用对象             |
+| ---------- | ---------------- |
+| 预制 SVG 组件  | 复杂发型、服装、装饰、细节    |
+| 参数化 SVG 绘制 | 眼睛、眉毛、嘴巴、简单身体、线条 |
+
+不要强迫所有素材都变成参数化代码，也不要所有东西都做成独立 SVG 文件。
+
+### **3. 姿势层：学习 Anime Creator + animeStudio**
+
+这里建议你设计三个层次：
+
+第一层 · 必须先实现
+
+**Pose Presets**
+
+站立、坐姿、行走、双手交叉、叉腰、手拿物品等预设姿势。
+
+第二层 · 逐步实现
+
+**Skeleton & FK**
+
+骨骼、关节点、局部旋转、人体比例、姿势调整。
+
+第三层 · 高级能力
+
+**IK & Deformation**
+
+手脚拖拽、IK 求解、网格变形、服装形变、头部转向。
+
+这三个层次不能颠倒。
+
+如果没有先建立稳定的人体骨架和姿势预设，直接做 IK 和网格变形，很容易出现复杂但不可控的系统。
+
+### **4. 编辑器层：学习 Sapiens + charactercreator**
+
+核心是：
+
+- 用户能直观看到人物。
+- 能快速切换风格和姿势。
+- 能按类别选择组件。
+- 能实时看到组合结果。
+- 能保存人物配置。
+- 能恢复历史状态。
+- 能导出 SVG。
+
+不要让编辑器直接操作大量 SVG DOM 节点。
+
+建议编辑器修改统一的 Character State，再由 Engine 计算和渲染。
+
+## **五、一个非常值得补充的设计：不要只有一种人体模型**
+
+这是我认为你项目最容易踩坑的地方。
+
+你想支持的角色风格包括二次元、新中式、现代都市等。
+
+这些风格不仅颜色、发型、服装不同，人体比例、脸部结构和绘制方式也可能完全不同。
+
+例如：
+
+[立ち絵1枚しかない状態から、動画で動くキャラを作るまでの話——生成AIを利用してPSDファイルを作ってみた｜あるくすもん](https://images.openai.com/static-rsc-4/tyC_Y0d3bAMA6HD7_pu0KDyn2mfxxbge-KauozjlVwWybDddZp3Nd9qwGlkySnaAQHAzndUcAX_pOUbYmBKbfTdryaALJAJ2Ukh5LauXrfgpCA9p1F-BhAglk03J7wNXbhXgTnS5f2m9bCrdyOm31jqExEOigHkIWJEwww6qlUI?purpose=inline)
+
+**二次元 / Q版**
+
+头身比、眼睛比例、脸型具有明显特征。
+
+[Poster Set Fashion Characteristic Young People.](https://images.openai.com/static-rsc-4/6qUUvLhibN8MDRFn2vyOBpiQtOe38u9ZDdEaW8lduoDd8w-la-yiPuglspzp37UXt3ZCLajHh0QV28cC1JV8llDwKOrp_GDoNFsyJOtLMk6ECCWP0bX3_S5sYwTxLTujn_0GN87Y8mm_74iEWJq1WpWmxdTk_kWPjArUc90QfbtgMld6aeK7-nQVxxxVa_Um?purpose=inline)
+
+**现代都市**
+
+更重视服装剪裁、人体比例和姿态。
+
+[古装卡通素材-古装卡通模板-古装卡通图片高速下载-设图网](https://images.openai.com/static-rsc-4/JO8oiwx_wEtY1OrGCYeRAwO-2NxWe2WAH65adqdPCUhrQ0YOp8pflHbv3OqFpBDuFUzlGw19knrTOQcjtSGbpQ1y1GO7cuKS-Id7J9enc81DRnSeoCCRCXrvKTWbKfL7mZDWCFFUeb99GGfJ_0xeuHtktJ3V-W0gp4e8aUpTC-A?purpose=inline)
+
+**新中式**
+
+需要专门处理传统服装结构和轮廓。
+
+[SeaHot AI | abstrakter Zeichentrick-Stil](https://images.openai.com/static-rsc-4/DwzDQglzBcfC7aYW7_aGbA7Mlx1o5b2LXxefT6VDk5oh6oDpyS4VoVNvC0DlUbr0_5DDvDWFuQzjG0sYo8BMXQbMMVJzPkKkGXWey3ZJiBngRp4D66I0OO4BHyEN3Ft7r4SDfgRqhoe14s3F-X3b-q1AWUEToiV6SkYZMngsJOc?purpose=inline)
+
+**几何卡通**
+
+人体结构更简化，几何形状更突出。
+
+因此，建议采用：
+
+```
+Character
+│
+├── Style Profile
+│   ├── Proportions
+│   ├── Head Model
+│   ├── Body Model
+│   ├── Face Model
+│   ├── Stroke Rules
+│   ├── Color Rules
+│   └── Rendering Rules
+│
+├── Pose
+├── Appearance
+├── Outfit
+└── Accessories
+```
+
+重点是：**风格不应该只是换颜色，而应该是一个完整的绘制规范。**
+
+不同风格可以共用 Engine，但不必强行共用所有身体 SVG 素材和人体比例。
+
+## **六、建议的实际开发优先级**
+
+我不建议六个项目同时照搬。应该按照技术依赖关系实施。
+
+| 阶段 | 开发内容              | 主要参考项目                    |
+| -- | ----------------- | ------------------------- |
+| P0 | SVG 素材规范、命名、分类、锚点 | Open Peeps                |
+| P1 | 人物组件组合、图层、服装适配    | Humaaans、charactercreator |
+| P2 | 人体骨架、比例、姿势预设      | Anime Character Creator   |
+| P3 | 参数化 SVG 绘制、风格配置   | Anime Character Creator   |
+| P4 | Web 可视化编辑器        | Sapiens、charactercreator  |
+| P5 | FK、IK、网格变形        | animeStudio               |
+| P6 | 动画、动态服装、复杂形变      | animeStudio               |
+
+### **特别建议：第一版先完成一个闭环**
+
+不要第一版就做几十种风格、几百种姿势。
+
+先实现一个完整的示范角色：
+
+[AMIXA Async's MIX ANIMA vs JANIMA on M1 Max: Anima LoRA test | lilting channel](https://images.openai.com/static-rsc-4/GciLxQrWjLT3VoVvVNRGm2Y828RTx2vgVZx8nzN6KB1GdHYIWePHGWeRDAQ3FZfuaZ7oI6YcyoHrkiRyPwWq8HATL9A02cT9WOOzpglay_VynlB-ijxURoVA_HIOGU4ltCYjw3d-IjuMIuhhicDwMYqAwgVHmS9X9_hH0c_8OIU?purpose=inline)
+
+从一个人物开始，实现：
+
+1. 选择人物风格。
+2. 修改头身比例。
+3. 更换发型。
+4. 更换表情。
+5. 更换上衣和下装。
+6. 切换站立、坐姿、叉腰等姿势。
+7. 调整颜色。
+8. 随机组合。
+9. 保存 JSON。
+10. 导出独立 SVG。
+
+这十项完成后，再增加第二个角色和第二种风格，验证架构是否真正可扩展。
+
+## **七、六个项目的源码和资料阅读清单**
+
+以下是我建议交给开发 Agent 的研究入口。
+
+**1. Open Peeps**
+
+研究素材设计，不是研究代码引擎。
+
+- [官方素材库](https://www.openpeeps.com/?utm_source=chatgpt.com)
+- [下载入口](https://www.openpeeps.com/?utm_source=chatgpt.com)
+
+**2. Humaaans**
+
+- [官方网站](https://www.humaaans.com/?utm_source=chatgpt.com)
+- [原始素材库及使用说明](https://pablostanley.gumroad.com/l/humaaans?utm_source=chatgpt.com)
+
+**3. Anime Character Creator**
+
+- [GitHub 源码](https://github.com/rhedak/anime-character-creator?utm_source=chatgpt.com)
+- [架构文档](https://github.com/rhedak/anime-character-creator/blob/main/docs/architecture.md?utm_source=chatgpt.com)
+- [API 文档](https://github.com/rhedak/anime-character-creator/blob/main/docs/api.md?utm_source=chatgpt.com)
+- [TypeScript 源码结构](https://github.com/rhedak/anime-character-creator/blob/main/ts/README.md?utm_source=chatgpt.com)
+
+**4. Sapiens**
+
+- [在线编辑器](https://sapiens.ui8.net/?utm_source=chatgpt.com)
+- [产品介绍及素材说明](https://ui8.net/ui8/products/sapiens-character-builder?utm_source=chatgpt.com)
+
+**5. charactercreator**
+
+- [GitHub 源码](https://github.com/ubik23/charactercreator?utm_source=chatgpt.com)
+- [配置文件](https://github.com/ubik23/charactercreator/blob/master/config-sample.json?utm_source=chatgpt.com)
+- [JSON 设计说明](https://github.com/ubik23/charactercreator/blob/master/json-notes.md?utm_source=chatgpt.com)
+
+**6. animeStudio**
+
+- [GitHub 源码](https://github.com/denerFernandes/animeStudio?utm_source=chatgpt.com)
+- [官方技术文档](https://denerfernandes.github.io/animeStudio/?utm_source=chatgpt.com)
+
+## **八、最终研究结论**
+
+## **我的最终推荐**
+
+**第一优先：Anime Character Creator**
+
+深入阅读源码
+
+最接近你想要的程序化 SVG 绘制方式。尤其是 Skeleton、锚点、参数模型、绘制函数和 SVG 组装。
+
+**第二优先：animeStudio**
+
+研究底层算法
+
+学习骨骼、IK、姿势、网格变形和 Engine 与 React 的边界。不要一开始引入完整动画体系。
+
+**第三优先：Humaaans**
+
+研究素材设计
+
+学习服装、身体、姿势之间的组合关系。
+
+**第四优先：Open Peeps**
+
+研究素材拆分
+
+学习素材模块化、组件分类和复用。
+
+**第五优先：charactercreator**
+
+研究工程实现
+
+学习 JSON 配置、SVG 图层、编辑器与渲染的关系。
+
+**第六优先：Sapiens**
+
+研究产品体验
+
+学习组合器的交互、素材选择和视觉呈现。
+
+### **还有三个容易忽略的问题**
+
+1\. **授权不能混淆。** Open Peeps 和 Humaaans 官方素材明确标注 CC0；charactercreator 的代码与素材是不同授权；animeStudio 标注 MIT；Sapiens 的可编辑素材需要按照购买时的具体许可使用。Anime Character Creator 也应单独核实其当前仓库的 LICENSE 和素材来源，不能仅凭源码公开就认定可以商业复用。
+
+2\. **骨骼和网格不是必须同时实现。** 预设姿势、骨架锚点和局部变形是不同技术层次。先确保 SVG 能够稳定组合，再引入复杂形变。
+
+3\. **不要把素材数量当成项目质量。** 100 个兼容性良好的组件，往往比 1000 个无法正确组合的 SVG 更有价值。
+
+**我认为这次调研最重要的收获是：你的项目不应该只是一个人物 SVG 拼装器，而应该是一套具备人体结构、素材规则、参数化绘制、姿势控制和风格管理能力的角色生成引擎。**
+
+下一步最有价值的工作，是把 Anime Character Creator 和 animeStudio 的底层代码逐个模块拆开，尤其研究 `Skeleton → Anchors → SVG Parts → Layer Composition → Deformation` 这条技术链，并将其整理成你自己的 TypeScript Engine 技术规范。
+
+这样后续交给其他 Agent 实施时，才不会只做出一个看起来能换衣服、换头发，实际上底层无法扩展的 SVG 拼图工具。

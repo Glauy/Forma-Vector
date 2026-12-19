@@ -1,0 +1,23 @@
+:root {
+  --paper-canvas: #f8f6f1;
+  --paper-surface: #ffffff;
+  --paper-inset: #f0ece3;
+  --paper-rule: #e2ddd3;
+  --paper-rule-strong: #c8c1b4;
+
+  --ink-primary: #141417;
+  --ink-secondary: #58554f;
+  --ink-muted: #847f76;
+
+  --accent-vermilion: #d94426;
+  --accent-vermilion-hover: #bd371c;
+  --accent-vermilion-soft: #fae8e3;
+
+  --accent-cobalt: #23468c;
+  --accent-ochre: #c88a22;
+  --accent-sage: #3d634d;
+
+  --font-display: 'Bricolage Grotesque', system-ui, sans-serif;
+  --font-sans: 'Plus Jakarta Sans', system-ui, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+}

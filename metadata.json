@@ -1,0 +1,8 @@
+{
+  "name": "Portrait DNA",
+  "description": "A modular vector core engine and Ligne Claire character design atelier with structured AI visual constraint export.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
